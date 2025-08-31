@@ -1,7 +1,7 @@
-import { Stack } from 'expo-router/stack'
+import { Stack } from 'expo-router'
 
-export default function ProtectedLayout() {
-  return <Stack screenOptions={{
-    headerShown: false
-  }} />
+export default function Layout() {
+  return (
+    <Stack screenOptions={{headerShown:false}}/>
+  )
 }

@@ -1,10 +1,17 @@
-import { Button, StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 import { useConversation } from "@elevenlabs/react-native"
 import { useUser } from '@clerk/clerk-expo'
+import { useLocalSearchParams } from 'expo-router'
+import { sessions } from '@/utils/sessions'
+import Gradient from '../gradient'
+import Button from '../Button'
 const SessionScreen = () => {
     const {user} = useUser()
-const conversation = useConversation({
+    const {sessionId} = useLocalSearchParams()
+    const session = sessions.find(s => s.id === Number(sessionId)) ?? sessions[0];
+
+    const conversation = useConversation({
   onConnect: () => console.log('Connected to conversation'),
   onDisconnect: () => console.log('Disconnected from conversation'),
   onMessage: (message) => console.log('Received message:', message),
@@ -22,8 +29,8 @@ const startConversation = async () => {
             agentId:process.env.EXPO_PUBLIC_AGENT_ID,
             dynamicVariables:{
                 user_name: user?.username ?? "Sazzad",
-                session_title:"rizq, barakah and akhirah",
-                session_description:"A deep and thoughtful session on rizq, barakah and akhirah",
+                session_title:session.title,
+                session_description:session.description,
             }
         })
     } catch (error) {
@@ -38,11 +45,24 @@ const endConversation = async () => {
     }
 }
   return (
-    <View>
-      <Text>SessionScreen</Text>
-      <Button title="Start Conversation" onPress={startConversation} />
-      <Button title="End Conversation" onPress={endConversation} />
+    <>
+    <Gradient isSpeaking={conversation.status === "connected" || conversation.status === "connecting"} position='top'/>
+        <View style={{ flex:1, padding:20, marginTop:50,alignItems:'center',justifyContent:"center",gap:16}}>
+      <Text>Session Screen</Text>
+      <Text style={{
+        fontSize:32,
+        fontWeight:'bold',
+        textAlign:'center'
+      }}>{session.title}</Text>
+      <Text style={{
+        fontSize:16,
+        fontWeight:'500',
+        opacity: 0.5
+      }}>{session.description}</Text>
+      <Button onPress={startConversation}>Start Conversation</Button>
+      <Button onPress={endConversation}>End Conversation</Button>
     </View>
+    </>
   )
 }
 
